@@ -21,25 +21,32 @@
         <i id="fsIcon" class="fas fa-expand w-5 h-5"></i>
     </button>
 
-    {{-- User Info --}}
-    <div class="flex items-center gap-3">
+    {{-- Profile Display --}}
+    <div class="flex items-center gap-3 rounded-lg p-1">
+            <div class="text-right hidden sm:block">
+                <div class="text-sm font-semibold leading-tight">
+                    {{ auth()->user()->nama ?? 'Pengguna' }}
+                </div>
+                <div class="text-xs text-base-content/50 leading-tight">
+                    {{ auth()->user()->role ?? 'Admin Sistem' }}
+                </div>
+            </div>
 
-        <div class="text-right hidden sm:block">
-            <div class="text-sm font-semibold leading-tight">
-                {{ auth()->user()->nama ?? 'Pengguna' }}
+            <div class="avatar">
+                <div class="w-10 h-10 rounded-full bg-primary text-primary-content flex items-center justify-center overflow-hidden">
+                    @if(auth()->user()->foto)
+                        @if(str_ends_with(strtolower(auth()->user()->foto), '.mp4'))
+                            <video src="{{ asset('storage/' . auth()->user()->foto) }}" autoplay loop muted playsinline class="h-full w-full object-cover" style="object-position: {{ auth()->user()->foto_posisi ?? 'center' }}"></video>
+                        @else
+                            <img src="{{ asset('storage/' . auth()->user()->foto) }}" alt="Foto profil" class="h-full w-full object-cover" style="object-position: {{ auth()->user()->foto_posisi ?? 'center' }}">
+                        @endif
+                    @else
+                        <span class="text-sm font-semibold leading-none">
+                            {{ strtoupper(substr(auth()->user()->nama ?? 'U', 0, 1)) }}
+                        </span>
+                    @endif
+                </div>
             </div>
-            <div class="text-xs text-base-content/50 leading-tight">
-                {{ auth()->user()->role ?? 'Admin Sistem' }}
-            </div>
-        </div>
-
-        <div class="avatar">
-            <div class="w-10 h-10 rounded-full bg-primary text-primary-content flex items-center justify-center">
-                <span class="text-sm font-semibold leading-none">
-                    {{ strtoupper(substr(auth()->user()->nama ?? 'U', 0, 1)) }}
-                </span>
-            </div>
-        </div>
     </div>
 
 </header>

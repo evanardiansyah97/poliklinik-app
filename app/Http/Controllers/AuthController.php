@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -21,18 +23,35 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
         ]);
 
+        $throttleKey = $this->loginThrottleKey($request);
+        $maxAttempts = 3;
+        $decaySeconds = 60;
+
+        if (RateLimiter::tooManyAttempts($throttleKey, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()
+                ->withErrors(['email' => "Terlalu banyak percobaan login. Silakan coba lagi dalam {$seconds} detik."])
+                ->with('throttle_seconds', $seconds)
+                ->onlyInput('email');
+        }
+
         if (! Auth::attempt($credentials)) {
+            RateLimiter::hit($throttleKey, $decaySeconds);
+
             return back()
                 ->withErrors(['email' => 'Email atau password salah.'])
                 ->onlyInput('email');
         }
+
+        RateLimiter::clear($throttleKey);
 
         $request->session()->regenerate();
 
         $destination = match (Auth::user()->role) {
             'admin' => route('admin.dashboard'),
             'dokter' => route('dokter.dashboard'),
-            'pasien' => route('pasien.daftar'),
+            'pasien' => route('pasien.dashboard'),
             default => '/',
         };
 
@@ -49,8 +68,8 @@ class AuthController extends Controller
         $request->validate([
             'nama' => 'required|string|max:255',
             'alamat' => 'required|string',
-            'no_ktp' => 'required|numeric|unique:users,no_ktp',
-            'no_hp' => 'required|numeric',
+            'no_ktp' => ['required', 'digits:16', 'unique:users,no_ktp'],
+            'no_hp' => ['required', 'digits:12', 'unique:users,no_hp'],
             'email' => 'required|email|unique:users,email',
             'password' => 'required|min:6'
         ]);
@@ -81,5 +100,10 @@ class AuthController extends Controller
         $request->session()->regenerateToken();
 
         return redirect()->route('login');
+    }
+
+    protected function loginThrottleKey(Request $request): string
+    {
+        return Str::transliterate(Str::lower((string) $request->input('email')) . '|' . $request->ip());
     }
 }

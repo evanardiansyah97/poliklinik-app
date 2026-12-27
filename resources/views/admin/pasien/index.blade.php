@@ -1,7 +1,11 @@
 <x-layouts.app title="Manajemen Pasien">
     <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold text-slate-800">Manajemen Pasien</h2>
-        <a href="{{ route('pasien.create') }}" class="btn bg-[#2d4499] hover:bg-[#1e2d6b] text-white border-none rounded-lg px-5"><i class="fas fa-plus"></i> Tambah Pasien</a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('admin.export', ['dataset' => 'pasien', 'format' => 'excel']) }}" class="btn btn-outline btn-success">Export Excel</a>
+            <a href="{{ route('admin.export', ['dataset' => 'pasien', 'format' => 'pdf']) }}" class="btn btn-outline btn-error">Export PDF</a>
+            <a href="{{ route('pasien.create') }}" class="btn bg-[#2d4499] hover:bg-[#1e2d6b] text-white border-none rounded-lg px-5"><i class="fas fa-plus"></i> Tambah Pasien</a>
+        </div>
     </div>
     <div class="card bg-base-100 shadow-md border">
         <div class="card-body p-0">

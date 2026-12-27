@@ -2,11 +2,15 @@
     <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold text-slate-800">Manajemen Obat</h2>
 
-        <a href="{{ route('obat.create') }}"
-            class="btn bg-[#2d4499] hover:bg-[#1e2d6b] text-white border-none rounded-lg px-5">
-            <i class="fas fa-plus"></i>
-            Tambah Obat
-        </a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('admin.export', ['dataset' => 'obat', 'format' => 'excel']) }}" class="btn btn-outline btn-success">Export Excel</a>
+            <a href="{{ route('admin.export', ['dataset' => 'obat', 'format' => 'pdf']) }}" class="btn btn-outline btn-error">Export PDF</a>
+            <a href="{{ route('obat.create') }}"
+                class="btn bg-[#2d4499] hover:bg-[#1e2d6b] text-white border-none rounded-lg px-5">
+                <i class="fas fa-plus"></i>
+                Tambah Obat
+            </a>
+        </div>
     </div>
 
     @if (session('message'))
@@ -25,6 +29,7 @@
                             <th class="px-6 py-4">ID</th>
                             <th class="px-6 py-4">Nama Obat</th>
                             <th class="px-6 py-4">Kemasan</th>
+                            <th class="px-6 py-4">Stok</th>
                             <th class="px-6 py-4">Harga</th>
                             <th class="px-6 py-4 text-right">Aksi</th>
                         </tr>
@@ -35,6 +40,7 @@
                                 <td class="px-6 py-4 text-slate-500">{{ $obat->id }}</td>
                                 <td class="px-6 py-4 font-semibold text-slate-800">{{ $obat->nama_obat }}</td>
                                 <td class="px-6 py-4 text-slate-500">{{ $obat->kemasan ?: '-' }}</td>
+                                <td class="px-6 py-4 text-slate-500">{{ $obat->stok }}</td>
                                 <td class="px-6 py-4 text-slate-500">Rp {{ number_format($obat->harga, 0, ',', '.') }}</td>
                                 <td class="px-6 py-4 text-right">
                                     <div class="flex justify-end gap-2">
@@ -58,7 +64,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="text-center py-14 text-slate-400">
+                                <td colspan="6" class="text-center py-14 text-slate-400">
                                     <div class="flex flex-col items-center justify-center gap-2">
                                         <i class="fas fa-inbox text-3xl"></i>
                                         <span>Belum ada data obat</span>

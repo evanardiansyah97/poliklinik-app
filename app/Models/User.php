@@ -28,6 +28,8 @@ class User extends Authenticatable
         'no_rm',
         'role',
         'id_poli',
+        'foto',
+        'foto_posisi',
         'email',
         'password'
     ];

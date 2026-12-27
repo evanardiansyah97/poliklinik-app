@@ -29,7 +29,7 @@ class PasienController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string'],
             'no_ktp' => ['required', 'digits:16', 'unique:users,no_ktp'],
-            'no_hp' => ['required', 'string', 'max:20'],
+            'no_hp' => ['required', 'digits:12'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
         ]);
@@ -58,7 +58,7 @@ class PasienController extends Controller
             'nama' => ['required', 'string', 'max:255'],
             'alamat' => ['required', 'string'],
             'no_ktp' => ['required', 'digits:16', 'unique:users,no_ktp,' . $pasien->id],
-            'no_hp' => ['required', 'string', 'max:20'],
+            'no_hp' => ['required', 'digits:12'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $pasien->id],
             'password' => ['nullable', 'string', 'min:6'],
         ]);

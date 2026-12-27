@@ -21,6 +21,50 @@ Laravel is a web application framework with expressive, elegant syntax. We belie
 
 Laravel is accessible, powerful, and provides tools required for large, robust applications.
 
+## Fitur Poliklinik
+
+- Pasien dapat melihat riwayat pendaftaran berdasarkan tanggal terbaru dan membuka detail pemeriksaan.
+- Admin dapat mengekspor data dokter, pasien, dan obat ke Excel atau PDF.
+- Stok serta harga obat dapat dikelola dari halaman manajemen obat.
+- Semua role dapat mengganti password melalui menu Profil.
+
+Ekspor Excel menggunakan Laravel Excel dan membutuhkan ekstensi PHP `gd` serta `zip` aktif. Ekspor PDF menggunakan DOMPDF.
+
+## Login beberapa role dalam satu browser
+
+Untuk login sebagai admin, dokter, dan pasien pada tab berbeda di profil browser yang sama, gunakan hostname berbeda. Cookie sesi bersifat host-only sehingga setiap hostname menyimpan sesi login sendiri. Pastikan `SESSION_DOMAIN=null` pada `.env`; jangan atur domain cookie bersama untuk subdomain ini.
+
+Jalankan aplikasi:
+
+```powershell
+php artisan serve --host=127.0.0.1 --port=8000
+```
+
+Buka satu tab untuk setiap alamat berikut, lalu login dengan akun role yang sesuai:
+
+- Admin: `http://admin.localhost:8000/login`
+- Dokter: `http://dokter.localhost:8000/login`
+- Pasien: `http://pasien.localhost:8000/login`
+
+## Subdomain pada hosting
+
+Untuk memakai domain sendiri, arahkan subdomain berikut ke aplikasi Laravel yang sama:
+
+- Admin: `https://admin.poliklinik.com/login`
+- Dokter: `https://dokter.poliklinik.com/login`
+- Pasien: `https://pasien.poliklinik.com/login`
+
+Ganti `poliklinik.com` dengan domain milik Anda. Tambahkan record DNS untuk ketiga subdomain (atau wildcard `*.domainanda.com`) sesuai alamat IP/target yang diberikan provider hosting. Di panel hosting, arahkan setiap subdomain ke direktori `public` dari instalasi Laravel yang sama dan aktifkan SSL/HTTPS untuk semuanya.
+
+Pada `.env` di server, pastikan cookie sesi tidak dibagikan ke parent domain:
+
+```env
+SESSION_DOMAIN=null
+SESSION_SECURE_COOKIE=true
+```
+
+Jangan set `SESSION_DOMAIN=.poliklinik.com`; itu akan membuat cookie sesi dibagikan antar-subdomain. Setelah mengubah `.env`, jalankan `php artisan config:clear` (atau bangun ulang cache konfigurasi dengan `php artisan config:cache`). URL dashboard mengikuti route aplikasi saat ini, misalnya `https://admin.poliklinik.com/admin/dashboard`, `https://dokter.poliklinik.com/dokter/dashboard`, dan `https://pasien.poliklinik.com/pasien/dashboard`.
+
 ## Learning Laravel
 
 Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.

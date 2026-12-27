@@ -24,4 +24,54 @@ class RegistrationSuccessNotificationTest extends TestCase
             ->assertOk()
             ->assertSee('Registrasi berhasil! Silakan login.');
     }
+
+    public function test_registration_requires_exactly_16_digit_ktp_number(): void
+    {
+        $payload = [
+            'nama' => 'Pasien Baru',
+            'alamat' => 'Jalan Sehat No. 1',
+            'no_hp' => '081234567890',
+            'email' => 'pasien.ktp@example.com',
+            'password' => 'password',
+        ];
+
+        $this->post('/register', $payload + ['no_ktp' => '123456789012345'])
+            ->assertSessionHasErrors('no_ktp');
+
+        $this->post('/register', $payload + ['no_ktp' => '12345678901234567'])
+            ->assertSessionHasErrors('no_ktp');
+
+        $this->post('/register', $payload + ['no_ktp' => '0123456789012345'])
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'pasien.ktp@example.com',
+            'no_ktp' => '0123456789012345',
+        ]);
+    }
+
+    public function test_registration_requires_exactly_12_digit_phone_number(): void
+    {
+        $payload = [
+            'nama' => 'Pasien Baru',
+            'alamat' => 'Jalan Sehat No. 1',
+            'no_ktp' => '1234567890123456',
+            'email' => 'pasien.hp@example.com',
+            'password' => 'password',
+        ];
+
+        $this->post('/register', $payload + ['no_hp' => '08123456789'])
+            ->assertSessionHasErrors('no_hp');
+
+        $this->post('/register', $payload + ['no_hp' => '0812345678901'])
+            ->assertSessionHasErrors('no_hp');
+
+        $this->post('/register', $payload + ['no_hp' => '081234567890'])
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'pasien.hp@example.com',
+            'no_hp' => '081234567890',
+        ]);
+    }
 }

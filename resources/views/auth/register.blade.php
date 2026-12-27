@@ -72,7 +72,8 @@
                         </label>
                         <label class="input input-bordered flex items-center gap-2 rounded-[10px] border-slate-200 bg-slate-50">
                             <i class="fas fa-phone text-slate-400 text-[0.78rem]"></i>
-                            <input type="number" name="no_hp" value="{{ old('no_hp') }}"
+                            <input type="text" name="no_hp" value="{{ old('no_hp') }}"
+                                   inputmode="numeric" pattern="[0-9]{12}" maxlength="12"
                                    placeholder="No. HP..."
                                    class="grow bg-transparent text-slate-800 text-[0.85rem]"
                                    required>
@@ -84,7 +85,8 @@
                         </label>
                         <label class="input input-bordered flex items-center gap-2 rounded-[10px] border-slate-200 bg-slate-50">
                             <i class="fas fa-address-card text-slate-400 text-[0.78rem]"></i>
-                            <input type="number" name="no_ktp" value="{{ old('no_ktp') }}"
+                            <input type="text" name="no_ktp" value="{{ old('no_ktp') }}"
+                                   inputmode="numeric" pattern="[0-9]{16}" maxlength="16"
                                    placeholder="No. KTP..."
                                    class="grow bg-transparent text-slate-800 text-[0.85rem]"
                                    required>

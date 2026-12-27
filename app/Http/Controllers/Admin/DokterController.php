@@ -31,7 +31,7 @@ class DokterController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'no_ktp' => ['nullable', 'digits:16', 'unique:users,no_ktp'],
-            'no_hp' => ['nullable', 'string', 'max:20'],
+            'no_hp' => ['nullable', 'digits:12'],
             'alamat' => ['nullable', 'string'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email'],
             'password' => ['required', 'string', 'min:6'],
@@ -59,7 +59,7 @@ class DokterController extends Controller
         $validated = $request->validate([
             'nama' => ['required', 'string', 'max:255'],
             'no_ktp' => ['nullable', 'digits:16', 'unique:users,no_ktp,' . $dokter->id],
-            'no_hp' => ['nullable', 'string', 'max:20'],
+            'no_hp' => ['nullable', 'digits:12'],
             'alamat' => ['nullable', 'string'],
             'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $dokter->id],
             'password' => ['nullable', 'string', 'min:6'],
@@ -79,13 +79,9 @@ class DokterController extends Controller
     {
         abort_unless($dokter->role === 'dokter', 404);
 
-        if ($dokter->jadwalPeriksas()->exists()) {
-            return redirect()->route('dokter.index')
-                ->with('error', 'Dokter tidak dapat dihapus karena masih memiliki jadwal periksa.');
-        }
-
         $dokter->delete();
 
-        return redirect()->route('dokter.index')->with('success', 'Data dokter berhasil dihapus.');
+        return redirect()->route('dokter.index')
+            ->with('success', 'Data dokter, jadwal, pendaftaran, dan riwayat pemeriksaannya berhasil dihapus.');
     }
 }

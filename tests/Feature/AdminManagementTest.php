@@ -4,6 +4,10 @@ namespace Tests\Feature;
 
 use App\Models\Poli;
 use App\Models\Obat;
+use App\Models\DaftarPoli;
+use App\Models\DetailPeriksa;
+use App\Models\JadwalPeriksa;
+use App\Models\Periksa;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -189,5 +193,67 @@ class AdminManagementTest extends TestCase
             ->assertSessionHas('error');
 
         $this->assertDatabaseHas('poli', ['id' => $poli->id]);
+    }
+
+    public function test_admin_can_delete_a_doctor_and_related_schedule_and_medical_records(): void
+    {
+        $admin = User::create([
+            'nama' => 'Admin',
+            'role' => 'admin',
+            'email' => 'admin@example.com',
+            'password' => 'password',
+        ]);
+        $poli = Poli::create(['nama_poli' => 'Poli Umum']);
+        $dokter = User::create([
+            'nama' => 'Dokter',
+            'role' => 'dokter',
+            'email' => 'dokter@example.com',
+            'password' => 'password',
+            'id_poli' => $poli->id,
+        ]);
+        $pasien = User::create([
+            'nama' => 'Pasien',
+            'role' => 'pasien',
+            'email' => 'pasien@example.com',
+            'password' => 'password',
+        ]);
+        $jadwal = JadwalPeriksa::create([
+            'id_dokter' => $dokter->id,
+            'hari' => 'Senin',
+            'jam_mulai' => '08:00',
+            'jam_selesai' => '12:00',
+        ]);
+        $pendaftaran = DaftarPoli::create([
+            'id_pasien' => $pasien->id,
+            'id_jadwal' => $jadwal->id,
+            'no_antrian' => 1,
+        ]);
+        $pemeriksaan = Periksa::create([
+            'id_daftar_poli' => $pendaftaran->id,
+            'tgl_periksa' => '2026-10-29 08:00:00',
+            'biaya_periksa' => 50000,
+        ]);
+        $obat = Obat::create([
+            'nama_obat' => 'Paracetamol',
+            'kemasan' => 'Tablet',
+            'harga' => 1000,
+        ]);
+        $detailPemeriksaan = DetailPeriksa::create([
+            'id_periksa' => $pemeriksaan->id,
+            'id_obat' => $obat->id,
+        ]);
+
+        $this->actingAs($admin)
+            ->delete(route('dokter.destroy', $dokter))
+            ->assertRedirect(route('dokter.index'))
+            ->assertSessionHas('success');
+
+        $this->assertDatabaseMissing('users', ['id' => $dokter->id]);
+        $this->assertDatabaseMissing('jadwal_periksa', ['id' => $jadwal->id]);
+        $this->assertDatabaseMissing('daftar_poli', ['id' => $pendaftaran->id]);
+        $this->assertDatabaseMissing('periksa', ['id' => $pemeriksaan->id]);
+        $this->assertDatabaseMissing('detail_periksa', ['id' => $detailPemeriksaan->id]);
+        $this->assertDatabaseHas('users', ['id' => $pasien->id]);
+        $this->assertDatabaseHas('obat', ['id' => $obat->id]);
     }
 }

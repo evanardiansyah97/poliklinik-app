@@ -10,6 +10,26 @@ class DoctorLoginTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_registered_patient_is_redirected_to_the_patient_dashboard_after_login(): void
+    {
+        User::create([
+            'nama' => 'Pasien',
+            'role' => 'pasien',
+            'email' => 'pasien@example.com',
+            'password' => 'password',
+        ]);
+
+        $this->post('/login', [
+            'email' => 'pasien@example.com',
+            'password' => 'password',
+        ])
+            ->assertRedirect(route('pasien.dashboard'));
+
+        $this->get(route('pasien.dashboard'))
+            ->assertOk()
+            ->assertSee('Halo Selamat Datang Pasien');
+    }
+
     public function test_doctor_is_redirected_to_the_doctor_dashboard_after_login(): void
     {
         User::create([

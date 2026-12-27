@@ -11,8 +11,13 @@ class DaftarPoli extends Model
     protected $fillable = [
         'id_pasien',
         'id_jadwal',
+        'tanggal_jadwal',
         'keluhan',
-        'no_antrian'
+        'no_antrian',
+    ];
+
+    protected $casts = [
+        'tanggal_jadwal' => 'date',
     ];
 
     public function pasien()
@@ -28,5 +33,10 @@ class DaftarPoli extends Model
     public function periksas()
     {
         return $this->hasMany(Periksa::class, 'id_daftar_poli');
+    }
+
+    public function periksa()
+    {
+        return $this->hasOne(Periksa::class, 'id_daftar_poli');
     }
 }

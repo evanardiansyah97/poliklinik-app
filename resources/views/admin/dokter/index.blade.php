@@ -1,7 +1,11 @@
 <x-layouts.app title="Manajemen Dokter">
     <div class="flex items-center justify-between mb-6">
         <h2 class="text-2xl font-bold text-slate-800">Manajemen Dokter</h2>
-        <a href="{{ route('dokter.create') }}" class="btn bg-[#2d4499] hover:bg-[#1e2d6b] text-white border-none rounded-lg px-5"><i class="fas fa-plus"></i> Tambah Dokter</a>
+        <div class="flex flex-wrap gap-2">
+            <a href="{{ route('admin.export', ['dataset' => 'dokter', 'format' => 'excel']) }}" class="btn btn-outline btn-success">Export Excel</a>
+            <a href="{{ route('admin.export', ['dataset' => 'dokter', 'format' => 'pdf']) }}" class="btn btn-outline btn-error">Export PDF</a>
+            <a href="{{ route('dokter.create') }}" class="btn bg-[#2d4499] hover:bg-[#1e2d6b] text-white border-none rounded-lg px-5"><i class="fas fa-plus"></i> Tambah Dokter</a>
+        </div>
     </div>
     <div class="card bg-base-100 shadow-md border">
         <div class="card-body p-0">
@@ -23,7 +27,7 @@
                                         <form action="{{ route('dokter.destroy', $dokter) }}" method="POST">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" onclick="return confirm('Yakin ingin menghapus dokter ini?')" class="btn btn-sm bg-red-500 hover:bg-red-600 text-white border-none rounded-lg px-4"><i class="fas fa-trash"></i> Hapus</button>
+                                            <button type="submit" onclick="return confirm('Hapus dokter ini? Seluruh jadwal, pendaftaran pasien, dan riwayat pemeriksaan terkait juga akan dihapus. Tindakan ini tidak dapat dibatalkan.')" class="btn btn-sm bg-red-500 hover:bg-red-600 text-white border-none rounded-lg px-4"><i class="fas fa-trash"></i> Hapus</button>
                                         </form>
                                     </div>
                                 </td>

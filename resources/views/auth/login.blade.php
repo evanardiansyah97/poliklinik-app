@@ -25,7 +25,15 @@
             @endif
 
             {{-- Error Alert --}}
-            @if (isset($errors) && $errors->any())
+            @if (session('throttle_seconds'))
+            <div id="throttle_alert" class="alert alert-error mb-5 rounded-xl text-[0.83rem]">
+                <i class="fas fa-circle-xmark"></i>
+                <span>
+                    Terlalu banyak percobaan login. Silakan coba lagi dalam
+                    <strong id="throttle_countdown">{{ (int) session('throttle_seconds') }}</strong> detik.
+                </span>
+            </div>
+            @elseif (isset($errors) && $errors->any())
             <div class="alert alert-error mb-5 rounded-xl text-[0.83rem]">
                 <i class="fas fa-circle-xmark"></i>
                 <span>{{ $errors->first() }}</span>
@@ -80,7 +88,9 @@
 
 
                 {{-- Submit Button --}}
-                <button type="submit" class="btn-primary-gradient mt-6">
+                <button type="submit" id="login_submit_btn"
+                    class="btn-primary-gradient mt-6 disabled:opacity-60 disabled:cursor-not-allowed"
+                    {{ session('throttle_seconds') ? 'disabled' : '' }}>
                     <i class="fas fa-right-to-bracket"></i>
                     Login
                 </button>
@@ -119,6 +129,35 @@
         }
 
     </script>
+
+    @if (session('throttle_seconds'))
+    <script>
+        (function () {
+            let remaining = {{ (int) session('throttle_seconds') }};
+            const countdownEl = document.getElementById('throttle_countdown');
+            const alertEl = document.getElementById('throttle_alert');
+            const submitBtn = document.getElementById('login_submit_btn');
+
+            if (!countdownEl || remaining <= 0) {
+                if (submitBtn) submitBtn.disabled = false;
+                return;
+            }
+
+            const timer = setInterval(function () {
+                remaining -= 1;
+
+                if (remaining <= 0) {
+                    clearInterval(timer);
+                    if (alertEl) alertEl.remove();
+                    if (submitBtn) submitBtn.disabled = false;
+                    return;
+                }
+
+                countdownEl.textContent = remaining;
+            }, 1000);
+        })();
+    </script>
+    @endif
     @endpush
 
 </x-layouts.guest>

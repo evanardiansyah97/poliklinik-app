@@ -35,6 +35,17 @@
                     @enderror
                 </div>
 
+                <div class="form-control mb-6">
+                    <label class="label pb-1" for="stok">
+                        <span class="text-sm font-semibold text-gray-700">Stok <span class="text-red-500">*</span></span>
+                    </label>
+                    <input type="number" name="stok" id="stok" value="{{ old('stok', $obat->stok) }}" min="0" step="1"
+                        class="input input-bordered border-2 px-4 w-full rounded-lg @error('stok') input-error @enderror" required>
+                    @error('stok')
+                        <span class="text-xs text-red-500 mt-1">{{ $message }}</span>
+                    @enderror
+                </div>
+
                 <div class="form-control mb-8">
                     <label class="label pb-1" for="harga">
                         <span class="text-sm font-semibold text-gray-700">Harga (Rupiah) <span class="text-red-500">*</span></span>

@@ -21,7 +21,7 @@
     </div>
     <div class="form-control">
         <label class="label pb-1" for="no_hp"><span class="text-sm font-semibold text-gray-700">No. HP</span></label>
-        <input type="text" name="no_hp" id="no_hp" placeholder="Masukkan nomor HP dokter" value="{{ old('no_hp', $dokter->no_hp ?? '') }}" class="input input-bordered border-2 px-4 w-full rounded-lg @error('no_hp') input-error @enderror">
+        <input type="text" name="no_hp" id="no_hp" inputmode="numeric" pattern="[0-9]{12}" maxlength="12" placeholder="Masukkan nomor HP dokter" value="{{ old('no_hp', $dokter->no_hp ?? '') }}" class="input input-bordered border-2 px-4 w-full rounded-lg @error('no_hp') input-error @enderror">
         @error('no_hp')<span class="text-xs text-red-500 mt-1">{{ $message }}</span>@enderror
     </div>
     <div class="form-control">

@@ -11,10 +11,11 @@ class ObatController extends Controller
     public function index()
     {
         $obats = Obat::all();
+
         return view('admin.obat.index', compact('obats'));
     }
 
-   public function create()
+    public function create()
     {
         return view('admin.obat.create');
     }
@@ -25,12 +26,14 @@ class ObatController extends Controller
             'nama_obat' => 'required|string',
             'kemasan' => 'required|string',
             'harga' => 'required|integer|min:0',
+            'stok' => 'required|integer|min:0',
         ]);
 
         Obat::create([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'harga' => $request->harga,
+            'stok' => $request->stok,
         ]);
 
         return redirect()
@@ -42,23 +45,27 @@ class ObatController extends Controller
     public function edit(string $id)
     {
         $obat = Obat::findOrFail($id);
+
         return view('admin.obat.edit')->with([
-            'obat' => $obat
+            'obat' => $obat,
         ]);
     }
-public function update(Request $request, string $id)
+
+    public function update(Request $request, string $id)
     {
         $request->validate([
             'nama_obat' => 'required|string',
             'kemasan' => 'nullable|string',
             'harga' => 'required|integer|min:0',
+            'stok' => 'required|integer|min:0',
         ]);
 
         $obat = Obat::findOrFail($id);
         $obat->update([
             'nama_obat' => $request->nama_obat,
             'kemasan' => $request->kemasan,
-            'harga' => $request->harga
+            'harga' => $request->harga,
+            'stok' => $request->stok,
         ]);
 
         return redirect()
@@ -66,6 +73,7 @@ public function update(Request $request, string $id)
             ->with('message', 'Data Obat berhasil di edit')
             ->with('type', 'success');
     }
+
     public function destroy(string $id)
     {
         $obat = Obat::findOrFail($id);
@@ -75,5 +83,5 @@ public function update(Request $request, string $id)
             ->route('obat.index')
             ->with('message', 'Data Obat berhasil di Hapus')
             ->with('type', 'success');
-    }   
+    }
 }
