@@ -13,11 +13,16 @@ use App\Http\Controllers\Dokter\RiwayatPasienController;
 use App\Http\Controllers\Pasien\PoliController;
 use App\Http\Controllers\Pasien\RiwayatPendaftaranController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SwaggerController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('welcome');
 });
+
+Route::get('/swagger', [SwaggerController::class, 'index'])->name('swagger.index');
+Route::get('/swagger/openapi.json', [SwaggerController::class, 'spec'])->name('swagger.spec');
+Route::redirect('/api/documentation', '/swagger');
 
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
